@@ -1,0 +1,382 @@
+openapi: 3.1.0
+info:
+  title: Interview Insights API
+  version: 0.1.0
+servers:
+  - url: https://api.example.com/v1
+    description: Production
+  - url: https://staging.api.example.com/v1
+    description: Staging
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    InterviewSummary:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        role: { type: string, nullable: true }
+        status: { type: string, enum: [pending, processing, ready, action_required, deleted] }
+        durationSeconds: { type: integer }
+        dominantLanguage: { type: string, enum: [en, zh-CN, mixed] }
+        createdAt: { type: string, format: date-time }
+      required: [id, title, status, durationSeconds, dominantLanguage, createdAt]
+    UploadInitRequest:
+      type: object
+      properties:
+        title: { type: string }
+        role: { type: string, nullable: true }
+        defaultLanguage: { type: string, enum: [en, zh-CN, mixed] }
+        files:
+          type: array
+          maxItems: 3
+          items:
+            type: object
+            properties:
+              filename: { type: string }
+              sizeBytes: { type: integer, minimum: 1, maximum: 524288000 }
+              checksum: { type: string, description: "SHA-256 hex" }
+              order: { type: integer, minimum: 0 }
+            required: [filename, sizeBytes, checksum, order]
+      required: [title, files]
+    UploadInitResponse:
+      type: object
+      properties:
+        interviewId: { type: string, format: uuid }
+        uploadUrls:
+          type: array
+          items:
+            type: object
+            properties:
+              fileOrder: { type: integer }
+              url: { type: string, format: uri }
+              expiresAt: { type: string, format: date-time }
+            required: [fileOrder, url, expiresAt]
+      required: [interviewId, uploadUrls]
+    TranscriptSegment:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        startMs: { type: integer }
+        endMs: { type: integer }
+        speaker: { type: string }
+        text: { type: string }
+        detectedLanguage: { type: string }
+        isQuestion: { type: boolean }
+        isAnswer: { type: boolean }
+        confidence: { type: number, format: float }
+      required: [id, startMs, endMs, speaker, text, detectedLanguage, confidence]
+    QAPair:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        questionSegmentIds:
+          type: array
+          items: { type: string, format: uuid }
+        answerSegmentIds:
+          type: array
+          items: { type: string, format: uuid }
+        tags:
+          type: object
+          additionalProperties: { type: string }
+        confidence: { type: number }
+        needsReview: { type: boolean }
+      required: [id, questionSegmentIds, answerSegmentIds, confidence, needsReview]
+    Note:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        targetType: { type: string, enum: [question, answer, time_range] }
+        targetRef: { type: string }
+        body: { type: string }
+        tags:
+          type: array
+          items: { type: string }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+      required: [id, targetType, targetRef, body, createdAt, updatedAt]
+paths:
+  /auth/login:
+    post:
+      summary: Login
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, minLength: 8 }
+              required: [email, password]
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  accessToken: { type: string }
+                  refreshToken: { type: string }
+                  user:
+                    type: object
+                    properties:
+                      id: { type: string, format: uuid }
+                      displayName: { type: string }
+                      defaultLanguage: { type: string }
+                    required: [id, displayName, defaultLanguage]
+        "401":
+          description: Invalid credentials
+  /auth/refresh:
+    post:
+      summary: Refresh access token
+      tags: [Auth]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                refreshToken: { type: string }
+              required: [refreshToken]
+      responses:
+        "200":
+          description: New token pair
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  accessToken: { type: string }
+                  refreshToken: { type: string }
+  /users/me:
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: Retrieve profile
+      tags: [User]
+      responses:
+        "200":
+          description: User profile
+  /users/me:
+    patch:
+      security: [{ bearerAuth: [] }]
+      summary: Update profile settings
+      tags: [User]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                displayName: { type: string }
+                defaultLanguage: { type: string, enum: [en, zh-CN] }
+                retentionPolicyDays: { type: integer, minimum: 1, maximum: 365 }
+      responses:
+        "200":
+          description: Updated profile
+  /interviews:
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: List interviews
+      tags: [Interview]
+      parameters:
+        - in: query
+          name: status
+          schema: { type: string }
+        - in: query
+          name: dateFrom
+          schema: { type: string, format: date }
+        - in: query
+          name: dateTo
+          schema: { type: string, format: date }
+      responses:
+        "200":
+          description: Interview list
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/InterviewSummary" }
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Initialize interview upload
+      tags: [Interview]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UploadInitRequest" }
+      responses:
+        "201":
+          description: Upload session created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UploadInitResponse" }
+  /interviews/{interviewId}:
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: Fetch interview detail (metadata + status)
+      tags: [Interview]
+      parameters:
+        - in: path
+          name: interviewId
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Interview detail
+    delete:
+      security: [{ bearerAuth: [] }]
+      summary: Delete interview + cascade
+      tags: [Interview]
+      responses:
+        "202":
+          description: Deletion enqueued
+  /interviews/{interviewId}/transcript:
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: Retrieve transcript segments
+      tags: [Transcript]
+      responses:
+        "200":
+          description: Transcript data
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  segments:
+                    type: array
+                    items: { $ref: "#/components/schemas/TranscriptSegment" }
+                  speakerLabels:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: string, format: uuid }
+                        systemLabel: { type: string }
+                        userLabel: { type: string }
+                        color: { type: string }
+  /interviews/{interviewId}/speaker-labels:
+    patch:
+      security: [{ bearerAuth: [] }]
+      summary: Update speaker labels
+      tags: [Transcript]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                type: object
+                properties:
+                  id: { type: string, format: uuid }
+                  userLabel: { type: string }
+              minItems: 1
+      responses:
+        "200":
+          description: Updated labels
+  /interviews/{interviewId}/qa:
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: Retrieve Q&A pairs
+      tags: [Analysis]
+      responses:
+        "200":
+          description: Q&A list
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/QAPair" }
+    patch:
+      security: [{ bearerAuth: [] }]
+      summary: Update Q&A mappings
+      tags: [Analysis]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                operations:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      op: { type: string, enum: [link, unlink, tag, mark_reviewed] }
+                      payload: { type: object }
+                    required: [op, payload]
+      responses:
+        "200":
+          description: Updated pairs
+  /interviews/{interviewId}/metrics:
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: Retrieve metrics snapshot
+      tags: [Analysis]
+      responses:
+        "200":
+          description: Metrics payload
+  /interviews/{interviewId}/notes:
+    get:
+      security: [{ bearerAuth: [] }]
+      summary: List notes
+      tags: [Notes]
+      responses:
+        "200":
+          description: Notes list
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Note" }
+    post:
+      security: [{ bearerAuth: [] }]
+      summary: Create note
+      tags: [Notes]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                targetType: { type: string, enum: [question, answer, time_range] }
+                targetRef: { type: string }
+                body: { type: string, maxLength: 2000 }
+                tags:
+                  type: array
+                  items: { type: string }
+              required: [targetType, targetRef, body]
+      responses:
+        "201":
+          description: Note created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Note" }
+  /interviews/{interviewId}/notes/{noteId}:
+    patch:
+      security: [{ bearerAuth: [] }]
+      summary: Update note
+      tags: [Notes]
+      responses:
+        "200":
+          description: Note updated
+    delete:
+      security: [{ bearerAuth: [] }]
+      summary: Delete note
+      tags: [Notes]
+      responses:
+        "204":
+          description: Deleted
