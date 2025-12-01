@@ -1,16 +1,17 @@
 <!--
 Sync Impact Report
-Version change: N/A → 1.0.0
+Version change: 1.0.0 → 1.1.0
 Modified principles:
-- Principle 1 placeholder → I. Code Quality & Maintainable Design
-- Principle 2 placeholder → II. Test-First Reliability
-- Principle 3 placeholder → III. User Experience Consistency
-- Principle 4 placeholder → IV. Performance & Efficiency Commitments
+- I. Code Quality & Maintainable Design → I. Protocol-Safe Code & Maintainable Design
+- II. Test-First Reliability → II. Deterministic Test-First Reliability
+- III. User Experience Consistency → III. Consistent User & Operator Experience
+- IV. Performance & Efficiency Commitments → IV. Performance & Efficiency Guardrails
 Added sections:
-- Delivery Standards
-- Workflow & Quality Review
+- V. Zero-Trust Security & Privacy
+- Security & Privacy Dossier (Delivery Standards)
+- Security Review Cadence (Workflow & Quality Review)
 Removed sections:
-- Placeholder principle 5 block
+- None
 Templates requiring updates:
 - ✅ .specify/templates/plan-template.md
 - ✅ .specify/templates/spec-template.md
@@ -22,46 +23,55 @@ Follow-up TODOs:
 
 ## Core Principles
 
-### I. Code Quality & Maintainable Design
+### I. Protocol-Safe Code & Maintainable Design
 **Mandates**
-- Every contribution must pass shared linting, formatting, and static-analysis profiles; CI fails on warnings or todo comments.
-- Architectural intent for new modules is documented (docstring or ADR excerpt) and reviewed before merge.
-- Interfaces expose stable contracts with dependency boundaries owned by module maintainers; breaking changes require plan-level approval.
-**Rationale**: Enforcing consistent engineering discipline keeps the small codebase predictable, lowers MTTR, and avoids accidental drift.
+- Every contribution passes shared linting, formatting, type-checking, and static-analysis gates with zero warnings or TODO/FIXME comments.
+- Architecture notes and ADRs capture SOCKS5 protocol invariants (handshake order, address encoding, ACL enforcement) before implementation begins.
+- Public interfaces are versioned contracts; dependency graph changes document the blast radius and obtain module-owner approval before merge.
+**Rationale**: Sock5 sits on the network boundary—disciplined, protocol-aware design prevents undefined behavior and keeps refactors safe.
 
-### II. Test-First Reliability
+### II. Deterministic Test-First Reliability
 **Mandates**
-- Tests precede implementation (red-green-refactor) and block merges until failing tests validate coverage.
-- Each feature delivers unit, integration, and contract tests mapped to user stories with ≥90% critical-path statement coverage.
-- Regression suites run in CI on every PR and nightly; flaky tests are quarantined within 24 hours with a remediation task.
-**Rationale**: Test-first delivery ensures defects surface before users experience them and that future refactors remain safe.
+- Tests describing new flows or fixes land before functional code (red→green→refactor) and block merges until they pass.
+- Critical-path modules maintain ≥90% statement coverage plus contract tests for negotiation, tunneling, and auth handshake flows on every PR and nightly run.
+- Flaky suites are quarantined within 24 hours and tracked with remediation tasks before release sign-off.
+**Rationale**: Deterministic test-first habits surface regressions in the many connection states long before users experience dropped tunnels.
 
-### III. User Experience Consistency
+### III. Consistent User & Operator Experience
 **Mandates**
-- Plans and specs define canonical flows, style tokens, and error-message language; deviations require UX review notes.
-- All touchpoints (CLI, API, UI) provide consistent input validation, human-readable errors, and accessibility expectations.
-- UX acceptance tests or scripted walkthrough videos accompany each release to prove adherence to the baseline experience.
-**Rationale**: Consistent experiences sustain user trust and enable support, documentation, and automation to scale.
+- Specs and plans publish canonical CLI/API samples, error catalogs, and operator runbooks; deviations require explicit UX review notes.
+- CLI, API, and observability surfaces enforce identical validation, error copy, localization, and accessibility guarantees.
+- Releases include UX acceptance scripts or recordings proving both customer and operator workflows behave as promised.
+**Rationale**: Predictable experiences cut support load, accelerate automation, and keep high-sensitivity networking operations intuitive.
 
-### IV. Performance & Efficiency Commitments
+### IV. Performance & Efficiency Guardrails
 **Mandates**
-- Every feature declares measurable latency, throughput, and resource ceilings; CI enforces automated micro/benchmark tests when feasible.
-- Release candidates include instrumentation hooks (metrics/logging/tracing) that surface real-time performance data.
-- Performance regressions >5% on agreed budgets trigger a rollback or hotfix plan before wider rollout.
-**Rationale**: Guarding explicit performance budgets keeps the product responsive and cost-effective as usage grows.
+- Every feature defines latency, throughput, and resource ceilings by deployment tier; CI and nightly jobs run benchmarks or load tests to prove budgets.
+- Instrumentation (metrics/logging/tracing) ships with the code, exposing counters for connection attempts, failures, buffering, and resource use.
+- Performance regressions >5% on agreed budgets trigger rollback or mitigation plans before broader rollout.
+**Rationale**: Guarding performance budgets keeps the proxy responsive, cost-efficient, and aligned to customer SLAs.
+
+### V. Zero-Trust Security & Privacy
+**Mandates**
+- Connections enforce encryption, credential isolation, and secret rotation policies; plans specify how keys/configuration are stored, rotated, and audited.
+- Each feature delivers a threat model plus hardening tasks covering authentication paths, ACLs, dependency CVE monitoring, and supply-chain controls.
+- Audit logging across connect/disconnect events, failure codes, and config changes is implemented and retained per compliance requirements.
+**Rationale**: Sock5 brokers sensitive traffic, so hardened, traceable controls prevent data leakage and lateral movement.
 
 ## Delivery Standards
-1. **Traceable Requirements**: User stories, specs, and tasks must reference the governing principle(s) they satisfy.
-2. **Evidence of Quality**: Each PR links to lint/test reports plus a checklist confirming code review, documentation, and dependency updates.
-3. **UX Consistency Pack**: Deliver artifacts (mockups, CLI transcripts, or UX spec) that document differences from prior releases.
-4. **Performance Artifacts**: Provide baseline metrics, test scripts, and dashboards showing the latest measurement results.
-5. **Operational Readiness**: Provide rollback steps and monitoring alerts tied to the instrumentation referenced in Principle IV.
+1. **Traceable Requirements**: User stories, specs, and tasks reference the principle(s) they prove, including security/privacy implications.
+2. **Evidence of Quality**: Each PR links to lint/type-check/test reports plus checklists confirming code review, documentation, and dependency updates.
+3. **UX Consistency Pack**: Provide mockups, CLI transcripts, or UX specs showing how flows evolved and how they were validated.
+4. **Performance Artifacts**: Attach baseline metrics, benchmark scripts, and dashboards tied to the budgets declared for Principle IV.
+5. **Operational Readiness**: Ship rollback steps, monitoring alerts, and runbooks tied to the instrumentation referenced in Principle IV.
+6. **Security & Privacy Dossier**: Include threat-model deltas, encryption/secret-management evidence, and audit-log coverage proving Principle V.
 
 ## Workflow & Quality Review
 - **Spec → Plan → Tasks**: Specs capture UX/performance budgets, plans convert them into architecture decisions, and tasks enumerate implementation plus validation work.
-- **Review Cadence**: At least two maintainers review each plan and implementation, explicitly signing off on Principles I–IV compliance.
+- **Review Cadence**: At least two maintainers review each plan and implementation, explicitly signing off on Principles I–V compliance.
+- **Security Review**: A dedicated security reviewer validates Principle V artifacts (threat model, hardening tasks, CVE scans) prior to release.
 - **Change Management**: Breaking changes require an RFC/ADR, updated spec references, and backfill tasks for dependent teams.
-- **Release Gating**: A release cannot ship until Constitution Checklists pass and evidence for Delivery Standards is attached to the release ticket.
+- **Release Gating**: A release cannot ship until Constitution Checklists prove Principles I–V plus Delivery Standards evidence are attached to the release ticket.
 
 ## Governance
 - **Authority**: This constitution supersedes informal practices; conflicts resolve in favor of the stricter rule.
@@ -69,4 +79,4 @@ Follow-up TODOs:
 - **Versioning Policy**: MAJOR updates redefine or remove principles/governance, MINOR updates add principles/sections, PATCH updates clarify language without changing obligations.
 - **Compliance Review**: Quarterly audits and every release retro confirm adherence; findings must be logged with remediation tasks before the next cycle.
 
-**Version**: 1.0.0 | **Ratified**: 2025-11-29 | **Last Amended**: 2025-11-29
+**Version**: 1.1.0 | **Ratified**: 2025-11-29 | **Last Amended**: 2025-11-30

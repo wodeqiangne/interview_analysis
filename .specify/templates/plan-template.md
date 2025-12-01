@@ -31,10 +31,11 @@
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-- **Code Quality & Maintainability**: List the linting/type-check suites, documentation updates, and review owners that guarantee Principle I.
-- **Test-First Reliability**: Describe the red-green plan, expected test types (unit/integration/contract), and coverage targets (≥90% critical-path).
-- **UX Consistency**: Capture UX flows, style tokens, and user validation artifacts needed to prove Principle III compliance.
-- **Performance & Efficiency**: Define quantitative budgets, instrumentation additions, and benchmarking strategy validating Principle IV.
+- **Protocol-Safe Code & Maintainable Design**: List lint/type/static-analysis suites, documentation deliverables, and reviewers that prove Principle I.
+- **Deterministic Test-First Reliability**: Describe the red→green plan, expected test types (unit/integration/contract), and ≥90% critical-path coverage.
+- **Consistent User & Operator Experience**: Capture UX flows, CLI/API transcripts, and validation artifacts needed for Principle III compliance.
+- **Performance & Efficiency Guardrails**: Define quantitative budgets, instrumentation hooks, and benchmarking strategy validating Principle IV.
+- **Zero-Trust Security & Privacy**: Summarize threat-model assumptions, secret/encryption handling, CVE monitoring, and audit logging required for Principle V.
 
 ## Project Structure
 

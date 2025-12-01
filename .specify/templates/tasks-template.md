@@ -12,8 +12,8 @@ description: "Task list template for feature implementation"
 
 **Organization**: Tasks are grouped by user story to enable independent implementation and testing of each story.
 
-**Constitution Alignment**: Every phase must surface tasks that prove compliance with Principle I (code quality),
-Principle II (test-first), Principle III (UX consistency), and Principle IV (performance budgets).
+**Constitution Alignment**: Every phase must surface tasks proving Principle I (Protocol-Safe Code), Principle II (Deterministic Test-First Reliability),
+Principle III (Consistent User & Operator Experience), Principle IV (Performance & Efficiency Guardrails), and Principle V (Zero-Trust Security & Privacy).
 
 ## Format: `[ID] [P?] [Story] Description`
 
@@ -55,7 +55,7 @@ Principle II (test-first), Principle III (UX consistency), and Principle IV (per
 - [ ] T002 Initialize [language] project with [framework] dependencies
 - [ ] T003 [P] Configure linting and formatting tools
 - [ ] T004 Establish static analysis/type-checking and baseline CI wiring for Principles I & II
-- [ ] T005 Define performance benchmark harness or profiling hooks for Principle IV
+- [ ] T005 Define performance benchmark harness or profiling hooks for Principle IV and capture baseline audit/logging hooks for Principle V
 
 ---
 
@@ -68,12 +68,12 @@ Principle II (test-first), Principle III (UX consistency), and Principle IV (per
 Examples of foundational tasks (adjust based on your project):
 
 - [ ] T006 Setup database schema and migrations framework
-- [ ] T007 [P] Implement authentication/authorization framework
+- [ ] T007 [P] Implement authentication/authorization framework and document threat-model assumptions for Principle V
 - [ ] T008 [P] Setup API routing and middleware structure
 - [ ] T009 Create base models/entities that all stories depend on
 - [ ] T010 Configure error handling and logging infrastructure
 - [ ] T011 Setup environment configuration management
-- [ ] T012 Document UX contracts (message catalog, CLI prompts, API schemas) for Principle III
+- [ ] T012 Document UX contracts (message catalog, CLI prompts, API schemas) for Principle III (Consistent User & Operator Experience)
 - [ ] T013 Add monitoring/exporter scaffolding for performance metrics
 
 **Checkpoint**: Foundation ready - user story implementation can now begin in parallel
@@ -161,7 +161,7 @@ Examples of foundational tasks (adjust based on your project):
 - [ ] TXXX Code cleanup and refactoring
 - [ ] TXXX Performance optimization across all stories
 - [ ] TXXX [P] Additional unit tests (if requested) in tests/unit/
-- [ ] TXXX Security hardening
+- [ ] TXXX Security hardening tasks covering Principle V controls
 - [ ] TXXX Run quickstart.md validation
 
 ---
@@ -175,6 +175,7 @@ Examples of foundational tasks (adjust based on your project):
 - [ ] TXXX Conduct UX acceptance walkthrough (recording or script) and archive artifacts
 - [ ] TXXX Execute performance benchmark/load test and compare to budgets; raise mitigation tasks on regressions
 - [ ] TXXX Review monitoring dashboards/alerts to confirm instrumentation matches Principle IV requirements
+- [ ] TXXX Validate threat model updates, secrets rotation evidence, and audit logs to confirm Principle V requirements
 
 ---
 

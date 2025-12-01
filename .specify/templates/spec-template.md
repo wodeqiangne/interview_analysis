@@ -20,8 +20,9 @@
   - Demonstrated to users independently
 
   Each story must state the UX contract (inputs, outputs, messaging tone) so Principle III
-  can be validated during acceptance. Include explicit test evidence (manual or automated)
-  that will prove the story meets Principle II.
+  (Consistent User & Operator Experience) can be validated during acceptance. Include explicit
+  test evidence (manual or automated) that will prove the story meets Principle II
+  (Deterministic Test-First Reliability).
 -->
 
 ### User Story 1 - [Brief Title] (Priority: P1)
@@ -117,7 +118,14 @@
 - **Budget P2**: [e.g., "<50MB peak resident memory for sync job"]
 - **Load Target**: [e.g., "Sustain 100 concurrent sessions / 5 rps"]
 - **Measurement Plan**: [Describe benchmarks, profiling, or monitoring instrumentation to prove compliance]
-- **Regression Policy**: [State rollback or mitigation threshold aligned to Principle IV]
+- **Regression Policy**: [State rollback or mitigation threshold aligned to Principle IV (Performance & Efficiency Guardrails)]
+
+## Security & Privacy Requirements *(mandatory)*
+
+- **Threat Model Updates**: [Document attack surfaces, trust boundaries, and mitigations mapped to Principle V]
+- **Secrets & Encryption**: [Explain how credentials, certificates, ACLs, and configs are stored, rotated, and audited]
+- **Audit & Compliance Evidence**: [Describe log coverage, retention windows, and review cadence required by Principle V]
+- **Hardening Tasks**: [Outline dependency/CVE scanning, penetration validation, or config guardrails blocking release]
 
 ## Success Criteria *(mandatory)*
 
